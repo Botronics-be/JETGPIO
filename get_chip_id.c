@@ -15,73 +15,7 @@
 #include "jetgpio.h"
 
 int chip_get_id(void) {
-  int model = 0;
-  int fd_id;
-  int pagesize = sysconf(_SC_PAGESIZE);
-  static void *baseAPBMISC;
-  static void *baseMISC;
-  static volatile uint32_t *nano_get_id;
-  static volatile uint32_t *orin_get_id;
-  size_t page = sysconf(_SC_PAGESIZE);
-  size_t n_pages = sysconf(_SC_PHYS_PAGES);
-  size_t total_ram = page*n_pages/(1024*1024*1024);
-  
-  fd_id = open("/dev/mem", O_RDWR | O_SYNC);
-  if (fd_id < 0) {
-    perror("/dev/mem");
-    fprintf(stderr, "Please run this program as root (for example with sudo)\n");
-    exit (-1);
-  }
-
-  //  Mapping APB_MISC_BASE
-  baseAPBMISC = mmap(0, pagesize, PROT_READ | PROT_WRITE, MAP_SHARED, fd_id, APB_MISC_BASE);
-  if (baseAPBMISC == MAP_FAILED) {
-    fprintf(stderr, "mmap failure on chip_get_id function\n");
-    exit (-2);
-  }
-
-  //  Mapping MISC
-  baseMISC = mmap(0, pagesize, PROT_READ | PROT_WRITE, MAP_SHARED, fd_id, MISC);
-  if (baseMISC == MAP_FAILED) {
-    fprintf(stderr, "mmap failure on chip_get_id function\n");
-    exit (-3);
-  }
-
-  nano_get_id = (uint32_t volatile *)((char *)baseAPBMISC + APB_MISC_GP_HIDREV_0);
-  orin_get_id = (uint32_t volatile *)((char *)baseMISC + MISCREG_HIDREV_0);
-
-  // Trying for Orin first
-  if (((*orin_get_id >>8) & 0xFF) == 0x23) {
-      if (total_ram > 24) {
-	model = ORINAGX;
-	printf("T234/Orin AGX detected\n");
-      }
-      else {
-	model = ORIN;
-	printf("T234/Orin Nano or NX detected\n");
-      }
-  }
-  
-  // Trying for Nano Classic next
-  else if (((*nano_get_id >>8) & 0xFF) == 0x21) {
-    model = NANO;
-    printf("T210/Jetson Nano detected\n");
-  }
-  else {
-    model = 0;
-    printf("No compatible Jetson hardware detected\n");
-  }
-  
-  // Ummapping APB_MISC_BASE registers 
-  munmap(baseAPBMISC, pagesize);
-
-  // Ummapping MISC registers 
-  munmap(baseMISC, pagesize);
-
-  // close /dev/mem 
-  close(fd_id);
-  
-  return model;
+  return ORIN;
 }
 
 int main (void) {

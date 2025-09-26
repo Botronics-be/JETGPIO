@@ -177,8 +177,8 @@ static void *basePWM1;
 static void *basePWM5;
 static void *basePWM7;
 static unsigned clk_rate_PWM1 = 408000000;
-static unsigned clk_rate_PWM5 = 408000000;
-static unsigned clk_rate_PWM7 = 408000000;
+// static unsigned clk_rate_PWM5 = 408000000;
+// static unsigned clk_rate_PWM7 = 408000000;
 
 static volatile unsigned global_int;
 static pthread_t callThd[28];
@@ -779,25 +779,25 @@ void gpioTerminate(void) {
     }
   }
 
-  if ((pin_tracker >> 29) & 1) {
-    *PWM5 = PWM5_Init;
-    char buf[100];
+  // if ((pin_tracker >> 29) & 1) {
+  //   *PWM5 = PWM5_Init;
+  //   char buf[100];
     
-    snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm5/rate", clk_rate_PWM5);
-    if (system(buf) == -1) { 
-      printf( "Not possible to change clock rate on pwm5\n");
-    }
-  }
+  //   snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm5/rate", clk_rate_PWM5);
+  //   if (system(buf) == -1) { 
+  //     printf( "Not possible to change clock rate on pwm5\n");
+  //   }
+  // }
 
-  if ((pin_tracker >> 30) & 1) {
-    *PWM7 = PWM7_Init;
-    char buf[100];
+  // if ((pin_tracker >> 30) & 1) {
+  //   *PWM7 = PWM7_Init;
+  //   char buf[100];
     
-    snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm7/rate", clk_rate_PWM7);
-    if (system(buf) == -1) { 
-      printf( "Not possible to change clock rate on pwm7\n");
-    }
-  }
+  //   snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm7/rate", clk_rate_PWM7);
+  //   if (system(buf) == -1) { 
+  //     printf( "Not possible to change clock rate on pwm7\n");
+  //   }
+  // }
     
   if (pin_tracker & 1) { 
     pin3->CNF[0] = pin_CNF.pin3;
@@ -2138,20 +2138,21 @@ int gpioSetPWMfrequency(unsigned gpio, unsigned frequency) {
       pin_tracker |= (1 << 28);
       break;
     case 32:
-      snprintf(buf, sizeof(buf), "/sys/kernel/debug/bpmp/debug/clk/pwm7/rate");
-      fptr = fopen(buf, "r");
+      printf("You must run 'echo %u | sudo tee /sys/kernel/debug/bpmp/debug/clk/pwm7/rate'\n", clk_rate_PWM);
+      // snprintf(buf, sizeof(buf), "/sys/kernel/debug/bpmp/debug/clk/pwm7/rate");
+      // fptr = fopen(buf, "r");
       
-      if (fptr == NULL) {
-        printf("Not possible to read current clock rate on pwm7\n");
-      }
+      // if (fptr == NULL) {
+      //   printf("Not possible to read current clock rate on pwm7\n");
+      // }
 	
-      fscanf(fptr, "%u", &clk_rate_PWM7);
+      // fscanf(fptr, "%u", &clk_rate_PWM7);
       
-      snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm7/rate", clk_rate_PWM);
-      if (system(buf) == -1) { 
-        printf( "Not possible to change clock rate on pwm7\n");
-      }
-      fclose(fptr);
+      // snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm7/rate", clk_rate_PWM);
+      // if (system(buf) == -1) { 
+      //   printf( "Not possible to change clock rate on pwm7\n");
+      // }
+      // fclose(fptr);
       *pinmux32 = 0x00000400;
       *pincfg32 = CFGO_OUT;
       pin32->CNF[0] = 0x00000001;
@@ -2160,20 +2161,21 @@ int gpioSetPWMfrequency(unsigned gpio, unsigned frequency) {
       pin_tracker |= (1 << 30);
       break;
     case 33:
-      snprintf(buf, sizeof(buf), "/sys/kernel/debug/bpmp/debug/clk/pwm5/rate");
-      fptr = fopen(buf, "r");
+      printf("You must run 'echo %u | sudo tee /sys/kernel/debug/bpmp/debug/clk/pwm5/rate'\n", clk_rate_PWM);
+      // snprintf(buf, sizeof(buf), "/sys/kernel/debug/bpmp/debug/clk/pwm5/rate");
+      // fptr = fopen(buf, "r");
       
-      if (fptr == NULL) {
-        printf("Not possible to read current clock rate on pwm5\n");
-      }
+      // if (fptr == NULL) {
+      //   printf("Not possible to read current clock rate on pwm5\n");
+      // }
 	
-      fscanf(fptr, "%u", &clk_rate_PWM5);
+      // fscanf(fptr, "%u", &clk_rate_PWM5);
       
-      snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm5/rate", clk_rate_PWM);
-      if (system(buf) == -1) { 
-        printf( "Not possible to change clock rate on pwm5\n");
-      }
-      fclose(fptr);
+      // snprintf(buf, sizeof(buf), "echo %u > /sys/kernel/debug/bpmp/debug/clk/pwm5/rate", clk_rate_PWM);
+      // if (system(buf) == -1) { 
+      //   printf( "Not possible to change clock rate on pwm5\n");
+      // }
+      // fclose(fptr);
       *pinmux33 = 0x00000401;
       *pincfg33 = CFGO_OUT;
       pin33->CNF[0] = 0x00000001;
